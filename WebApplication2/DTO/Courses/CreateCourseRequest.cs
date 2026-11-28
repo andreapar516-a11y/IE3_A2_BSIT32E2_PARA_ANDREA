@@ -1,22 +1,24 @@
-using System.ComponentModel.DataAnnotations;
-using IE3_P1.Data;
 
-namespace IE3_P1.DTO.Students
+using System.ComponentModel.DataAnnotations;
+
+namespace IE3_P1.DTO.Courses
 {
     public class CreateCourseRequest
     {
         [Required]
-        [StringLength(200)]
-        public string Name { get; set; } = default!;
+        [StringLength(10, MinimumLength = 3)]
+        public string Code { get; set; } = default!;
 
         [Required]
-        [EmailAddress]
         [StringLength(200)]
-        public string Email { get; set; } = default!;
+        public string Title { get; set; } = default!;
 
         [Required]
-        public Gender Gender { get; set; }
+        [StringLength(100)]
+        public string Subject { get; set; } = default!;
 
-        public int CourseId { get; set; }
+        [Required]
+        [Range(0.5, 6.0)]
+        public decimal Credits { get; set; }
     }
 }
