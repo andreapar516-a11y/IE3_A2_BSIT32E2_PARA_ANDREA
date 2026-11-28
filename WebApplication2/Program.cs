@@ -1,41 +1,44 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
+using System.Text.Json;
 using IE3_P1.Data;
 using IE3_P1.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Database connection
+// SQLite Database
 builder.Services.AddDbContext<SqliteDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// CORS configuration
+// CORS
 builder.Services.AddCors(options =>
+{
     options.AddDefaultPolicy(policy =>
         policy.AllowAnyOrigin()
               .AllowAnyHeader()
-              .AllowAnyMethod()));
+              .AllowAnyMethod());
+});
 
-// Controllers
-builder.Services.AddControllers();
+// Controllers and JSON
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy =
+            JsonNamingPolicy.CamelCase;
+    });
 
 // Subject Repository
 builder.Services.AddScoped<ISubjectsRepository, SubjectsRepository>();
 
 var app = builder.Build();
 
-// Development configuration
-if (app.Environment.IsDevelopment())
-{
-    // Swagger configuration if needed
-}
-
 // Static files
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+// Repository root wwwroot
 var repoRootWwwroot = Path.GetFullPath(
     Path.Combine(app.Environment.ContentRootPath, "..", "wwwroot"));
 
@@ -65,7 +68,7 @@ app.UseHttpsRedirection();
 app.UseCors();
 app.UseAuthorization();
 
-// Map API Controllers
+// API Controllers
 app.MapControllers();
 
 // Instructions API
